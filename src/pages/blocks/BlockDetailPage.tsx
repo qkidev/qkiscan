@@ -11,6 +11,7 @@ import { Timestamp } from '@/components/common/Timestamp'
 import { AddressLink } from '@/components/common/AddressLink'
 import { Amount } from '@/components/common/Amount'
 import { StatusBadge } from '@/components/common/StatusBadge'
+import { TxListCard } from '@/components/common/TxListCard'
 import { PaginationControls } from '@/components/common/PaginationControls'
 import { keysetHasNext } from '@/utils/query'
 import { useKeysetPagination } from '@/hooks/useKeysetPagination'
@@ -94,14 +95,19 @@ export function BlockDetailPage() {
           <EmptyState title={t('common:state.empty')} />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <div className="space-y-3 md:hidden">
+              {txsQuery.data.items.map((tx) => (
+                <TxListCard key={tx.hash} tx={tx} showFee={false} timestampFormat="absolute" />
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface md:block">
               <table className="min-w-full text-left text-sm">
                 <thead className="border-b border-border bg-surface-muted text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-3 py-2">{t('common:table.tx')}</th>
                     <th className="px-3 py-2">{t('common:table.status')}</th>
                     <th className="px-3 py-2">{t('common:table.from')}</th>
-                    <th className="hidden px-3 py-2 md:table-cell">{t('common:table.to')}</th>
+                    <th className="px-3 py-2">{t('common:table.to')}</th>
                     <th className="px-3 py-2">{t('common:table.value')}</th>
                   </tr>
                 </thead>
@@ -117,7 +123,7 @@ export function BlockDetailPage() {
                       <td className="px-3 py-2">
                         <AddressLink address={tx.from} label={tx.fromName} />
                       </td>
-                      <td className="hidden px-3 py-2 md:table-cell">
+                      <td className="px-3 py-2">
                         <AddressLink address={tx.to} label={tx.toName} />
                       </td>
                       <td className="px-3 py-2">

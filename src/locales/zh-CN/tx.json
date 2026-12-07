@@ -8,6 +8,8 @@
   "maxFee": "最大基础费",
   "maxPrio": "最大优先费",
   "input": "输入数据",
+  "inputShow": "展开",
+  "inputHide": "收起",
   "tabs": {
     "overview": "概览",
     "tokenTransfers": "代币转账",

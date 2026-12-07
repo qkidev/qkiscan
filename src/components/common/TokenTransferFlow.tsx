@@ -16,19 +16,26 @@ export function TokenTransferFlowList({
   if (items.length === 0) return null
 
   return (
-    <ul className={className ?? 'space-y-2'}>
+    <ul className={className ?? 'space-y-3'}>
       {items.map((row, i) => (
         <li
           key={`${row.transactionHash ?? 'tt'}-${row.from ?? ''}-${row.to ?? ''}-${row.tokenAddress ?? ''}-${i}`}
-          className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm"
+          className="rounded-lg bg-surface-muted/60 px-3 py-2.5 text-sm"
         >
-          <AddressLink address={row.from} label={row.fromName} />
-          <span className="text-slate-400" aria-hidden>
-            →
-          </span>
-          <AddressLink address={row.to} label={row.toName} />
-          <span className="text-slate-500">{t('tokenTransfer.for')}</span>
-          <TokenTransferAmount row={row} />
+          {/* 移动端纵向排列，避免一行挤爆可视区 */}
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5 sm:gap-y-1">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <AddressLink address={row.from} label={row.fromName} className="text-xs sm:text-sm" />
+              <span className="shrink-0 text-slate-400" aria-hidden>
+                →
+              </span>
+              <AddressLink address={row.to} label={row.toName} className="text-xs sm:text-sm" />
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <span className="text-slate-500">{t('tokenTransfer.for')}</span>
+              <TokenTransferAmount row={row} />
+            </div>
+          </div>
         </li>
       ))}
     </ul>

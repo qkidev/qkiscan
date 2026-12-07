@@ -8,6 +8,8 @@
   "maxFee": "最大基礎費",
   "maxPrio": "最大優先費",
   "input": "輸入資料",
+  "inputShow": "展開",
+  "inputHide": "收起",
   "tabs": {
     "overview": "概覽",
     "tokenTransfers": "代幣轉帳",

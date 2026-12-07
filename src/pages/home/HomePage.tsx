@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { HashText } from '@/components/common/HashText'
 import { Timestamp } from '@/components/common/Timestamp'
 import { AddressLink } from '@/components/common/AddressLink'
+import { TxListCard } from '@/components/common/TxListCard'
 
 const integerFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 })
 const decimalFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
@@ -140,14 +141,19 @@ export function HomePage() {
                 {t('home:viewAll')}
               </Link>
             </div>
-            <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <div className="space-y-3 md:hidden">
+              {txs.map((tx) => (
+                <TxListCard key={tx.hash} tx={tx} showFee={false} />
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto rounded-lg border border-border bg-surface md:block">
               <table className="min-w-full text-left text-sm">
                 <thead className="border-b border-border bg-surface-muted text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-3 py-2">{t('common:table.tx')}</th>
                     <th className="px-3 py-2">{t('common:table.time')}</th>
-                    <th className="hidden px-3 py-2 md:table-cell">{t('common:table.from')}</th>
-                    <th className="hidden px-3 py-2 lg:table-cell">{t('common:table.to')}</th>
+                    <th className="px-3 py-2">{t('common:table.from')}</th>
+                    <th className="px-3 py-2">{t('common:table.to')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -159,10 +165,10 @@ export function HomePage() {
                       <td className="px-3 py-2 whitespace-nowrap">
                         <Timestamp iso={tx.timestampIso} />
                       </td>
-                      <td className="hidden px-3 py-2 md:table-cell">
+                      <td className="px-3 py-2">
                         <AddressLink address={tx.from} label={tx.fromName} />
                       </td>
-                      <td className="hidden px-3 py-2 lg:table-cell">
+                      <td className="px-3 py-2">
                         <AddressLink address={tx.to} label={tx.toName} />
                       </td>
                     </tr>

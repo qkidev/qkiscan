@@ -21,6 +21,7 @@ import { HashText } from '@/components/common/HashText'
 import { Timestamp } from '@/components/common/Timestamp'
 import { Amount } from '@/components/common/Amount'
 import { StatusBadge } from '@/components/common/StatusBadge'
+import { TxListCard } from '@/components/common/TxListCard'
 import { PaginationControls } from '@/components/common/PaginationControls'
 import { keysetHasNext } from '@/utils/query'
 import { useKeysetPagination } from '@/hooks/useKeysetPagination'
@@ -250,32 +251,7 @@ export function AddressDetailPage() {
             <>
               <div className="space-y-3 md:hidden">
                 {txQuery.data.items.map((tx) => (
-                  <div key={tx.hash} className="rounded-lg border border-border bg-surface p-3 text-sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <HashText hash={tx.hash} to={`/tx/${tx.hash}`} />
-                      <Timestamp iso={tx.timestampIso} format="absolute" />
-                    </div>
-                    <div className="mt-2">
-                      <StatusBadge status={tx.status} />
-                    </div>
-                    <div className="mt-2 text-xs">
-                      <span className="inline-flex rounded-full bg-slate-200 px-2 py-0.5 font-mono text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                        {tx.method ?? '—'}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2 text-xs">
-                      <AddressLink address={tx.from} label={tx.fromName} />
-                      <span className="text-slate-400">→</span>
-                      <AddressLink address={tx.to} label={tx.toName} />
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <Amount wei={tx.valueWei} />
-                      <span className="font-mono">
-                        <span className="mr-1 font-sans text-slate-500">{t('common:table.fee')}</span>
-                        {tx.fee ? `${tx.fee}${nativeSymbol ? ` ${nativeSymbol}` : ''}` : '—'}
-                      </span>
-                    </div>
-                  </div>
+                  <TxListCard key={tx.hash} tx={tx} timestampFormat="absolute" />
                 ))}
               </div>
 

@@ -19,6 +19,7 @@ import { Amount } from '@/components/common/Amount'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { PaginationControls } from '@/components/common/PaginationControls'
 import { TokenTransferFlowList } from '@/components/common/TokenTransferFlow'
+import { HashText } from '@/components/common/HashText'
 import { keysetHasNext } from '@/utils/query'
 import { useKeysetPagination } from '@/hooks/useKeysetPagination'
 import { stableStringifyParams } from '@/utils/query'
@@ -100,91 +101,149 @@ export function TransactionDetailPage() {
   const overviewTransfers = tokenTransfersQuery.data?.items ?? []
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{t('tx:detailTitle')}</h1>
-        <p className="mt-2 break-all font-mono text-sm text-slate-600 dark:text-slate-300">{tx.hash}</p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      {/* 标题 + 哈希：移动端缩短，避免占满首屏 */}
+      <header className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-xl font-semibold sm:text-2xl">{t('tx:detailTitle')}</h1>
+          <StatusBadge status={tx.status} />
+        </div>
+        <div className="rounded-xl border border-border bg-surface px-3 py-2.5 sm:px-4">
+          <div className="text-[11px] uppercase tracking-wide text-slate-500">{t('common:table.hash')}</div>
+          <div className="mt-1 sm:hidden">
+            <HashText hash={tx.hash} showCopy className="text-sm" />
+          </div>
+          <div className="mt-1 hidden break-all font-mono text-sm text-slate-700 dark:text-slate-200 sm:block">
+            <HashText hash={tx.hash} shorten={false} showCopy />
+          </div>
+        </div>
+      </header>
 
-      <div className="flex flex-wrap gap-2 border-b border-border pb-2">
-        {(
-          [
-            ['overview', t('tx:tabs.overview')],
-            ['token-transfers', t('tx:tabs.tokenTransfers')],
-            ['logs', t('tx:tabs.logs')],
-            ['internal', t('tx:tabs.internal')],
-            ['state', t('tx:tabs.state')],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={clsx(
-              'rounded-full px-3 py-1 text-sm',
-              tab === id ? 'bg-accent text-white' : 'bg-surface-muted text-slate-700 dark:text-slate-200',
-            )}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </button>
-        ))}
+      {/* Tab：横向滑动，避免换行挤占可视区 */}
+      <div className="-mx-4 border-b border-border px-4 sm:mx-0 sm:px-0">
+        <div className="flex gap-1.5 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(
+            [
+              ['overview', t('tx:tabs.overview')],
+              ['token-transfers', t('tx:tabs.tokenTransfers')],
+              ['logs', t('tx:tabs.logs')],
+              ['internal', t('tx:tabs.internal')],
+              ['state', t('tx:tabs.state')],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={clsx(
+                'shrink-0 rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap',
+                tab === id ? 'bg-accent text-white' : 'bg-surface text-slate-700 shadow-sm ring-1 ring-border dark:text-slate-200',
+              )}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tab === 'overview' ? (
-        <dl className="grid gap-3 rounded-lg border border-border bg-surface p-4 text-sm sm:grid-cols-2">
-          <DetailRow label={t('common:table.status')} value={<StatusBadge status={tx.status} />} />
-          <DetailRow
-            label={t('tx:method')}
-            value={
-              tx.method ? (
-                <span className="inline-flex rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs">{tx.method}</span>
-              ) : (
-                '—'
-              )
-            }
-          />
-          <DetailRow
-            label={t('common:table.block')}
-            value={
-              tx.blockNumber ? (
-                <Link className="font-mono text-accent" to={`/blocks/${tx.blockNumber}`}>
-                  {tx.blockNumber}
-                </Link>
-              ) : (
-                '—'
-              )
-            }
-          />
-          <DetailRow label={t('common:table.time')} value={<Timestamp iso={tx.timestampIso} format="absolute" />} />
-          <DetailRow label={t('tx:nonce')} value={tx.nonce ?? '—'} />
-          <DetailRow label={t('common:table.from')} value={<AddressLink address={tx.from} label={tx.fromName} shorten={false} />} />
-          <DetailRow label={t('common:table.to')} value={<AddressLink address={tx.to} label={tx.toName} shorten={false} />} />
-          <div className="sm:col-span-2">
-            <dt className="text-xs uppercase text-slate-500">{t('tx:tokenTransfer.title')}</dt>
-            <dd className="mt-2">
+        <div className="space-y-4">
+          {/* 首屏摘要：数额 / 方法 / 时间 / 区块 */}
+          <section className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <div className="grid grid-cols-2 gap-4">
+              <SummaryItem label={t('common:table.value')} value={<Amount wei={tx.valueWei} />} emphasize />
+              <SummaryItem
+                label={t('tx:method')}
+                value={
+                  tx.method ? (
+                    <span className="inline-flex max-w-full truncate rounded-md bg-surface-muted px-2 py-0.5 font-mono text-xs">
+                      {tx.method}
+                    </span>
+                  ) : (
+                    '—'
+                  )
+                }
+              />
+              <SummaryItem
+                label={t('common:table.time')}
+                value={
+                  <span className="text-sm">
+                    <Timestamp iso={tx.timestampIso} format="absolute" />
+                  </span>
+                }
+              />
+              <SummaryItem
+                label={t('common:table.block')}
+                value={
+                  tx.blockNumber ? (
+                    <Link className="font-mono text-sm text-accent" to={`/blocks/${tx.blockNumber}`}>
+                      {tx.blockNumber}
+                    </Link>
+                  ) : (
+                    '—'
+                  )
+                }
+              />
+            </div>
+          </section>
+
+          {/* 发送 / 接收：纵向流向，移动端一眼看清 */}
+          <section className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <div className="space-y-3">
+              <PartyRow label={t('common:table.from')} address={tx.from} name={tx.fromName} />
+              <div className="flex items-center gap-3 pl-1 text-slate-400" aria-hidden>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-muted text-sm">↓</span>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+              <PartyRow label={t('common:table.to')} address={tx.to} name={tx.toName} />
+            </div>
+          </section>
+
+          {/* 代币转账 */}
+          <section className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+            <h2 className="text-xs font-medium uppercase tracking-wide text-slate-500">{t('tx:tokenTransfer.title')}</h2>
+            <div className="mt-3">
               {tokenTransfersQuery.isPending ? (
                 <Loading label={t('common:state.loading')} />
               ) : tokenTransfersQuery.isError ? (
                 <ErrorState error={tokenTransfersQuery.error} onRetry={() => void tokenTransfersQuery.refetch()} />
               ) : overviewTransfers.length === 0 ? (
-                <span className="text-slate-400">—</span>
+                <span className="text-sm text-slate-400">—</span>
               ) : (
                 <TokenTransferFlowList items={overviewTransfers} />
               )}
-            </dd>
-          </div>
-          <DetailRow label={t('common:table.value')} value={<Amount wei={tx.valueWei} />} />
-          <DetailRow label={t('tx:gasPrice')} value={formatWeiToGwei(tx.gasPrice)} />
-          <DetailRow label={t('tx:gasUsed')} value={tx.gasUsed ?? '—'} />
-          <DetailRow label={t('tx:gasLimit')} value={tx.gasLimit ?? '—'} />
-          <DetailRow label={t('tx:maxFee')} value={formatWeiToGwei(tx.maxFeePerGas)} />
-          <DetailRow label={t('tx:maxPrio')} value={formatWeiToGwei(tx.maxPriorityFeePerGas)} />
-          <DetailRow label={t('common:table.fee')} value={tx.fee ?? '—'} />
-          <DetailRow
-            label={t('tx:input')}
-            value={<pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all text-xs">{tx.input ?? '—'}</pre>}
-          />
-        </dl>
+            </div>
+          </section>
+
+          {/* Gas / 费用等次要字段 */}
+          <dl className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+            <DetailRow label={t('tx:nonce')} value={tx.nonce ?? '—'} />
+            <DetailRow label={t('tx:gasPrice')} value={formatWeiToGwei(tx.gasPrice)} />
+            <DetailRow label={t('tx:gasUsed')} value={tx.gasUsed ?? '—'} />
+            <DetailRow label={t('tx:gasLimit')} value={tx.gasLimit ?? '—'} />
+            <DetailRow label={t('tx:maxFee')} value={formatWeiToGwei(tx.maxFeePerGas)} />
+            <DetailRow label={t('tx:maxPrio')} value={formatWeiToGwei(tx.maxPriorityFeePerGas)} />
+            <DetailRow label={t('common:table.fee')} value={tx.fee ?? '—'} last={!tx.input} />
+            {tx.input ? (
+              <div className="border-t border-border px-4 py-3">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium uppercase tracking-wide text-slate-500 [&::-webkit-details-marker]:hidden">
+                    <span>{t('tx:input')}</span>
+                    <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[11px] normal-case tracking-normal text-slate-600 group-open:hidden dark:text-slate-300">
+                      {t('tx:inputShow')}
+                    </span>
+                    <span className="hidden rounded-md bg-surface-muted px-2 py-0.5 text-[11px] normal-case tracking-normal text-slate-600 group-open:inline dark:text-slate-300">
+                      {t('tx:inputHide')}
+                    </span>
+                  </summary>
+                  <pre className="mt-3 max-h-48 overflow-auto rounded-lg bg-surface-muted p-3 text-xs whitespace-pre-wrap break-all">
+                    {tx.input}
+                  </pre>
+                </details>
+              </div>
+            ) : null}
+          </dl>
+        </div>
       ) : null}
 
       {tab === 'token-transfers' ? (
@@ -196,7 +255,7 @@ export function TransactionDetailPage() {
         >
           {tokenTransfersQuery.isSuccess ? (
             <>
-              <div className="rounded-lg border border-border bg-surface p-4">
+              <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
                 <TokenTransferFlowList items={tokenTransfersQuery.data.items} />
               </div>
               <PaginationControls
@@ -221,10 +280,10 @@ export function TransactionDetailPage() {
             <>
               <div className="space-y-2">
                 {logsQuery.data.items.map((log, i) => (
-                  <div key={i} className="rounded border border-border bg-surface p-3 text-xs font-mono">
+                  <div key={i} className="rounded-xl border border-border bg-surface p-3 text-xs font-mono shadow-sm">
                     <div className="text-slate-500">#{log.index ?? i}</div>
                     <div className="mt-1 break-all">
-                      <AddressLink address={log.address} shorten={false} />
+                      <AddressLink address={log.address} />
                     </div>
                     <div className="mt-1 break-all text-slate-600 dark:text-slate-300">{log.data ?? ''}</div>
                   </div>
@@ -250,7 +309,25 @@ export function TransactionDetailPage() {
         >
           {internalQuery.isSuccess ? (
             <>
-              <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+              <div className="space-y-3 md:hidden">
+                {internalQuery.data.items.map((row, i) => (
+                  <div key={i} className="rounded-xl border border-border bg-surface p-3.5 text-sm shadow-sm">
+                    <div className="text-xs text-slate-500">{row.type ?? '—'}</div>
+                    <div className="mt-2 space-y-1.5 rounded-lg bg-surface-muted/70 px-3 py-2.5 text-xs">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="w-8 shrink-0 text-slate-500">{t('common:table.from')}</span>
+                        <AddressLink address={row.from} label={row.fromName} className="text-xs" />
+                      </div>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="w-8 shrink-0 text-slate-500">{t('common:table.to')}</span>
+                        <AddressLink address={row.to} label={row.toName} className="text-xs" />
+                      </div>
+                    </div>
+                    <div className="mt-2 font-mono text-xs">{row.value ?? '—'}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface md:block">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-border bg-surface-muted text-xs uppercase text-slate-500">
                     <tr>
@@ -304,11 +381,65 @@ export function TransactionDetailPage() {
   )
 }
 
-function DetailRow({ label, value }: { label: string; value: ReactNode }) {
+function SummaryItem({
+  label,
+  value,
+  emphasize = false,
+}: {
+  label: string
+  value: ReactNode
+  emphasize?: boolean
+}) {
   return (
-    <div>
-      <dt className="text-xs uppercase text-slate-500">{label}</dt>
-      <dd className="mt-1 text-slate-900 dark:text-slate-100">{value}</dd>
+    <div className="min-w-0">
+      <div className="text-[11px] uppercase tracking-wide text-slate-500">{label}</div>
+      <div
+        className={clsx(
+          'mt-1 min-w-0 break-words text-slate-900 dark:text-slate-100',
+          emphasize ? 'text-base font-semibold sm:text-lg' : 'text-sm',
+        )}
+      >
+        {value}
+      </div>
+    </div>
+  )
+}
+
+function PartyRow({
+  label,
+  address,
+  name,
+}: {
+  label: string
+  address: string | null
+  name: string | null
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[11px] uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="mt-1 min-w-0">
+        {/* 移动端缩短地址；桌面展示完整地址 */}
+        <span className="sm:hidden">
+          <AddressLink address={address} label={name} />
+        </span>
+        <span className="hidden sm:inline">
+          <AddressLink address={address} label={name} shorten={false} />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function DetailRow({ label, value, last = false }: { label: string; value: ReactNode; last?: boolean }) {
+  return (
+    <div
+      className={clsx(
+        'flex items-start justify-between gap-4 px-4 py-3 text-sm',
+        !last && 'border-b border-border',
+      )}
+    >
+      <dt className="shrink-0 text-xs uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="min-w-0 text-right break-all text-slate-900 dark:text-slate-100">{value}</dd>
     </div>
   )
 }

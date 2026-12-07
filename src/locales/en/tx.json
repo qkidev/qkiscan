@@ -8,6 +8,8 @@
   "maxFee": "Max fee per gas",
   "maxPrio": "Max priority fee",
   "input": "Input data",
+  "inputShow": "Show",
+  "inputHide": "Hide",
   "tabs": {
     "overview": "Overview",
     "tokenTransfers": "Token transfers",

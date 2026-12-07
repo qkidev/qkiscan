@@ -15,7 +15,7 @@ export function SearchBar({ className }: { className?: string }) {
 
   return (
     <form onSubmit={onSubmit} className={className}>
-      <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex w-full min-w-0 items-center gap-2">
         <input
           className="w-full min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm outline-none ring-accent focus:ring-2"
           placeholder={t('search.placeholder')}
@@ -25,7 +25,7 @@ export function SearchBar({ className }: { className?: string }) {
         />
         <button
           type="submit"
-          className="shrink-0 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="shrink-0 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:opacity-90 sm:px-4"
         >
           {t('search.submit')}
         </button>
